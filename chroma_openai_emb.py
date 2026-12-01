@@ -17,7 +17,7 @@ openai_ef = OpenAIEmbeddingFunction(
 croma_client = chromadb.PersistentClient(path="./db/chroma_persist")
 
 collection = croma_client.get_or_create_collection(
-    "my_story",
+    "my_story_openai",
     embedding_function=openai_ef,
 )
 

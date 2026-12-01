@@ -32,3 +32,24 @@ If you call the raw OpenAI SDK yourself: `gpt-6-luna` rejects `stop`, and wants
 - `04_rag_chain.py`: chain run end to end with a Chroma store standing in for Postgres.
 - `03_production_example.py`: import-checked, and its exact LLM config run live. Not run
   end to end against Supabase.
+
+## `chroma_openai_emb.py`: collection renamed to `my_story_openai`
+
+`chroma_persist.py` and `chroma_openai_emb.py` both write to `./db/chroma_persist`. They used to share
+the collection name `my_story`. Chroma 1.x records the embedding function in each collection's
+configuration, so after `chroma_persist.py` creates `my_story` with the default embedding function,
+running `chroma_openai_emb.py` fails:
+
+```
+ValueError: An embedding function already exists in the collection configuration, and a new one is provided.
+```
+
+The OpenAI example now uses its own collection, `my_story_openai`. The video shows `"my_story"`.
+Use the new name. Everything else in the lesson is unchanged.
+
+If you already hit the error, either pull this change or delete the `db/` folder and run the script again.
+
+### Tested
+- Chroma 1.5.9: `chroma_persist.py` → `chroma_openai_emb.py` → `chroma_openai_emb.py` → `chroma_persist.py`.
+  All four runs succeed and return the expected top match (Microsoft for the persist query, the
+  Turing Test document for the OpenAI query). Before the fix, the second step raised the error above.
