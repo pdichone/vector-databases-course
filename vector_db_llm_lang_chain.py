@@ -21,7 +21,8 @@ model = init_chat_model("gpt-6-luna", reasoning_effort="none")
 loader = DirectoryLoader(
     path="./data/new_articles", glob="**/*.txt", loader_cls=TextLoader
 )
-document = loader.load()
+# Sort by file path so every run (and every machine) sees the articles in the same order
+document = sorted(loader.load(), key=lambda doc: doc.metadata["source"])
 
 # print(document)
 
@@ -36,8 +37,11 @@ print(len(texts))
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
 
 persist_directory = "./db/chroma_db_real_world"
+# Stable IDs: re-running the script updates the same records instead of adding duplicates
+ids = [f"chunk_{i}" for i in range(len(texts))]
+
 vectordb = Chroma.from_documents(
-    documents=texts, embedding=embeddings, persist_directory=persist_directory
+    documents=texts, embedding=embeddings, persist_directory=persist_directory, ids=ids
 )  # This will create the Chroma object and persist the embeddings to the directory
 
 

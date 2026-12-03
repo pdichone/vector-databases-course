@@ -53,3 +53,23 @@ If you already hit the error, either pull this change or delete the `db/` folder
 - Chroma 1.5.9: `chroma_persist.py` → `chroma_openai_emb.py` → `chroma_openai_emb.py` → `chroma_persist.py`.
   All four runs succeed and return the expected top match (Microsoft for the persist query, the
   Turing Test document for the OpenAI query). Before the fix, the second step raised the error above.
+
+## `vector_db_llm_lang_chain.py`: re-running no longer duplicates the vector store
+
+`Chroma.from_documents()` gives every chunk a new random ID on each run. Running the script a second
+time added another full copy of the 233 chunks (466 after two runs, 699 after three), and the
+retriever started returning the same passage twice, crowding out other evidence.
+
+Two small changes fix it:
+
+- The loaded documents are sorted by file path. `DirectoryLoader` returns files in filesystem order,
+  which can differ between machines.
+- `from_documents()` now receives stable IDs (`chunk_0`, `chunk_1`, …). A re-run updates the same
+  records instead of adding new ones.
+
+The video shows the version without these two lines. If your `db/chroma_db_real_world` folder already
+has duplicates, delete it and run the script once.
+
+### Tested
+- Original script, run twice: 233 → 466 stored chunks.
+- Fixed script, run twice: 233 → 233. Both runs answer the Databricks question correctly.
